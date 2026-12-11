@@ -91,7 +91,7 @@
       top: -91%;
       filter: brightness(1.18) contrast(1.2);
     }
-    #risultati + a { color: #ff9aa4; }
+    #risultati + a, #cataloghi-produttori a { color: #ff9aa4; }
   </style>
 </head>
 <body>
@@ -131,6 +131,11 @@
       <select id="risultati"></select>
       <a id="google" target="_blank" rel="noopener noreferrer" hidden>Cerca su Google (nuova scheda)</a>
 
+      <details>
+        <summary>Cataloghi ufficiali dei produttori</summary>
+        <ul id="cataloghi-produttori"></ul>
+      </details>
+
       <form id="aggiunta">
         <label for="articolo">Nome del materiale</label>
         <input id="articolo" required maxlength="200" placeholder="Scegli dal catalogo o scrivi qui">
@@ -147,6 +152,7 @@
               <option value="m">Metri</option>
               <option value="conf.">Confezioni</option>
               <option value="rotoli">Rotoli</option>
+              <option value="verghe">Verghe</option>
             </select>
           </div>
         </div>
@@ -382,6 +388,12 @@
   const elettrocanali = 'https://www.elettrocanali.com/wp-content/uploads/2025/05/EC25LISGEN-IT.pdf#page=6';
 
   const schede = [
+    ['BTicino 504E · Scatola da incasso 4 moduli', bticino + '504E'],
+    ['BTicino 506L · Scatola da incasso 6/7 moduli', bticino + '506L'],
+    ['Vimar Idea 16201 · Presa italiana 2P+T 10 A P11 grigia', vimar + '16201'],
+    ['Vimar Idea 16203 · Presa italiana bipasso 2P+T P17/11 grigia', vimar + '16203'],
+    ['Gewiss System White GW20510 · Pulsante unipolare NA 10 A', gewiss + 'GW20510'],
+    ['Gewiss System White GW20685 · Presa RJ45 Cat 6 UTP', gewiss + 'GW20685'],
     ['BTicino 503E · Scatola da incasso 3 moduli', bticino + '503E'],
     ['BTicino Livinglight L4001/0 · Interruttore 1P 16 AX senza copritasto', bticino + 'L4001_0'],
     ['BTicino Livinglight L4180 · Presa bipasso 10/16 A antracite', bticino + 'L4180'],
@@ -428,6 +440,91 @@
     'Lampeggiante per cancello', 'Selettore a chiave per cancello'
   ];
 
+  const altreVoci = [
+    ...['0,5', '0,75', '1', '16', '25', '35', '50', '70', '95'].map(s => 'Cavo unipolare FS17 ' + s + ' mm²'),
+    ...['2×1', '2×1,5', '2×2,5', '3G0,75', '3G1', '3G6', '3G10', '3G16', '4G1,5', '4G2,5', '4G4', '4G6', '4G10', '5G1,5', '5G4', '5G6', '5G10', '5G16', '5G25'].map(s => 'Cavo multipolare FG16OR16 ' + s),
+    ...['2×0,75', '2×1', '3G0,75', '3G1', '3G1,5', '3G2,5'].map(s => 'Cavo flessibile H05VV-F ' + s),
+    ...[12, 50, 63].map(d => 'Tubo corrugato Ø' + d),
+    ...[40, 50, 63, 75, 90, 110, 125, 160].map(d => 'Cavidotto corrugato interrato Ø' + d),
+    ...[16, 32, 40, 50, 63].map(d => 'Tubo rigido PVC Ø' + d),
+    ...[16, 20, 25, 32, 40, 50].flatMap(d => ['Curva PVC per tubo rigido Ø' + d, 'Manicotto PVC per tubo rigido Ø' + d, 'Collare per tubo Ø' + d]),
+    ...['10×10', '15×10', '25×16', '30×15', '40×16', '60×20', '60×60', '80×40', '100×40', '100×60'].map(s => 'Canalina PVC ' + s),
+    ...['80×80', '120×80', '150×110', '190×140', '240×190', '300×220'].map(s => 'Scatola di derivazione ' + s + ' mm'),
+    ...[2, 4, 6, 8, 18, 36, 48, 54, 72].map(n => 'Centralino DIN ' + n + ' moduli'),
+    ...[4, 6, 20, 25, 32, 40, 50, 63].map(a => 'Magnetotermico 1P+N C' + a),
+    ...[6, 10, 13, 16, 20, 25, 32, 40, 50, 63].map(a => 'Magnetotermico 2P C' + a),
+    ...[10, 16, 20, 25, 32, 40, 50, 63].flatMap(a => ['Magnetotermico 3P C' + a, 'Magnetotermico 4P C' + a]),
+    ...[25, 40, 63].flatMap(a => ['Differenziale 4P ' + a + ' A 30 mA tipo A', 'Differenziale 2P ' + a + ' A 30 mA tipo F']),
+    ...[6, 10, 13, 20, 25, 32].map(a => 'Magnetotermico differenziale 1P+N C' + a + ' 30 mA tipo A'),
+    ...[2, 4, 6, 10, 16, 20, 25, 32].map(a => 'Fusibile cilindrico 10×38 gG ' + a + ' A'),
+    ...[4, 8, 12, 16, 20, 24].map(n => 'Morsettiera di distribuzione ' + n + ' poli'),
+    ...[12, 32, 40, 50, 63].map(d => 'Pressacavo M' + d),
+    ...[3, 4, 7, 9, 12].flatMap(n => ['Supporto ' + n + ' moduli', 'Placca ' + n + ' moduli']),
+    ...[3000, 4000, 6500].flatMap(k => ['Lampadina LED E27 ' + k + ' K', 'Faretto LED GU10 ' + k + ' K', 'Pannello LED 60×60 cm ' + k + ' K']),
+    ...[16, 32, 63].flatMap(a => ['Presa industriale CEE 2P+T ' + a + ' A 230 V', 'Presa industriale CEE 3P+N+T ' + a + ' A 400 V']),
+    'Cavo allarme 4 conduttori', 'Cavo allarme 6 conduttori', 'Cavo citofonico 2 fili',
+    'Cavo solare H1Z2Z2-K 4 mm²', 'Cavo solare H1Z2Z2-K 6 mm²', 'Cavo dati Cat 6A F/UTP',
+    'Tubo flessibile spiralato', 'Passacavo a membrana', 'Pozzetto di ispezione 30×30 cm',
+    'Pozzetto di ispezione 40×40 cm', 'Chiusino per pozzetto', 'Cassetta stagna da parete',
+    'Scatola da incasso 3 moduli per cartongesso', 'Scatola da incasso 4 moduli per cartongesso',
+    'Scatola da incasso 6 moduli per cartongesso', 'Calotta da parete IP55 3 moduli',
+    'Presa Schuko con coperchio', 'Presa USB-C da incasso', 'Presa TV coassiale',
+    'Presa satellite tipo F', 'Presa comandata', 'Pulsante a tirante', 'Suoneria da incasso',
+    'Interruttore bipolare', 'Interruttore a chiave', 'Dimmer per LED', 'Tappo copriforo modulare',
+    'Comando tapparella interbloccato', 'Termostato ambiente', 'Cronotermostato',
+    'Temporizzatore luce scale', 'Interruttore orario DIN', 'Interruttore crepuscolare',
+    'Sezionatore 2P 40 A', 'Sezionatore 4P 63 A', 'Scaricatore di sovratensione SPD tipo 1+2',
+    'Portafusibile cilindrico 10×38', 'Pettine di cablaggio DIN 1P', 'Pettine di cablaggio DIN 1P+N',
+    'Trasformatore amperometrico', 'Contatore di energia monofase DIN', 'Contatore di energia trifase DIN',
+    'Relè ausiliario 24 V DC', 'Relè ausiliario 230 V AC', 'Zoccolo per relè DIN',
+    'Pulsante di arresto di emergenza', 'Spia luminosa da quadro', 'Selettore da quadro',
+    'Morsetto di terra DIN', 'Morsetto equipotenziale', 'Treccia di rame per messa a terra',
+    'Collare di terra per tubazione', 'Barra equipotenziale', 'Puntale doppio per conduttori',
+    'Morsetto a vite', 'Connettore rapido a leva 2 vie', 'Connettore rapido a leva 3 vie',
+    'Connettore rapido a leva 5 vie', 'Gel isolante per giunzioni', 'Giunto in resina per cavi',
+    'Capocorda a forcella', 'Fascetta UV per esterno', 'Fascetta in acciaio',
+    'Nastro autoagglomerante', 'Sonda passacavi', 'Spirale raccoglicavi', 'Etichette per cavi',
+    'Plafoniera LED stagna IP65', 'Proiettore LED da esterno', 'Lampada di emergenza LED',
+    'Alimentatore LED 12 V', 'Driver LED a corrente costante', 'Sensore di presenza a soffitto',
+    'Portalampada E14', 'Portalampada GU10', 'Tubo LED T8 60 cm', 'Tubo LED T8 120 cm',
+    'Tubo LED T8 150 cm', 'Sensore magnetico per porta', 'Sirena allarme da esterno',
+    'Batteria tampone 12 V 7 Ah', 'Telecamera IP PoE', 'Videoregistratore NVR',
+    'Patch panel Cat 6', 'Keystone RJ45 Cat 6A', 'Switch Ethernet PoE',
+    'Iniettore PoE', 'Armadio rack 19 pollici', 'Patch cord Cat 6', 'Pannello passacavi rack',
+    'Partitore TV', 'Derivatore TV', 'Connettore F', 'Pannello ottico FTTH',
+    'Pulsantiera citofonica', 'Posto interno videocitofonico', 'Alimentatore citofonico',
+    'Fotocellule per cancello', 'Telecomando per cancello', 'Ricevente radio per cancello',
+    'Antenna per cancello', 'Costa sensibile per cancello', 'Finecorsa per cancello',
+    'Motore per tapparella', 'Condensatore per motore', 'Elettroserratura 12 V AC',
+    'Cavo di ricarica Tipo 2', 'Wallbox per auto elettrica', 'Connettore fotovoltaico',
+    'Sezionatore DC per fotovoltaico', 'Portafusibile fotovoltaico', 'Scaricatore SPD per fotovoltaico'
+  ];
+
+  const produttori = [
+    ['BTicino', 'https://catalogo.bticino.it/'],
+    ['Vimar', 'https://www.vimar.com/it/it/catalog/product'],
+    ['Gewiss', 'https://www.gewiss.com/it/it/download'],
+    ['Elettrocanali', 'https://www.elettrocanali.com/wp-content/uploads/2025/05/EC25LISGEN-IT.pdf'],
+    ['Eaton', 'https://www.eaton.com/it/it-it/products.html'],
+    ['ABB', 'https://catalogo-generale.abb.com/'],
+    ['Schneider Electric', 'https://www.se.com/it/it/work/support/documentazione/'],
+    ['Finder', 'https://www.findernet.com/it/italia/tutti-i-prodotti/'],
+    ['FAAC', 'https://www.faac.it/prodotti'],
+    ['CAME', 'https://www.came.com/it/cataloghi/'],
+    ['CISA', 'https://cisa.com/it/prodotti/']
+  ];
+
+  const elencoProduttori = document.getElementById('cataloghi-produttori');
+  for (const [nome, indirizzo] of produttori) {
+    const voce = document.createElement('li');
+    const catalogoProduttore = elemento('a', nome);
+    catalogoProduttore.href = indirizzo;
+    catalogoProduttore.target = '_blank';
+    catalogoProduttore.rel = 'noopener noreferrer';
+    voce.append(catalogoProduttore);
+    elencoProduttori.append(voce);
+  }
+
   const collegamenti = new Map(schede);
   const selettore = document.getElementById('risultati');
   const link = document.createElement('a');
@@ -447,7 +544,7 @@
   selettore.addEventListener('change', mostraScheda);
   document.getElementById('cerca').addEventListener('input', mostraScheda);
   document.getElementById('salva').addEventListener('submit', mostraScheda);
-  catalogo.push(...collegamenti.keys(), ...generici);
+  catalogo.push(...Array.from(new Set([...collegamenti.keys(), ...generici, ...altreVoci])).filter(nome => !catalogo.includes(nome)));
   cerca();
 })();
   </script>
