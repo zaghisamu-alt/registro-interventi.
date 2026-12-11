@@ -1,0 +1,353 @@
+Il codice completo di **Registro interventi** è qui sotto. Ho ricreato l’app perché nella chat precedente erano disponibili solo i link ai vecchi allegati.
+
+1. Nell’editor GitHub che hai aperto, scrivi **`index.html`** nel campo **Name your file…**.
+2. Usa **Copia** sul blocco qui sotto e incolla il contenuto nel riquadro grande dell’editor.
+3. Premi **Commit changes…**. Seleziona il salvataggio diretto su `main` e conferma con **Commit changes**. [Guida GitHub per creare un file](https://docs.github.com/en/repositories/working-with-files/managing-files/creating-new-files)
+4. Per aprire l’app come sito, vai in **Settings → Pages**, scegli **Deploy from a branch**, poi **`main` → `/ (root)` → Save**. Quando la pubblicazione è pronta, apri il sito da **Visit site**. [Guida GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+Ho verificato con un test simulato che il timer riparta correttamente dopo la ricarica, che pausa e azzeramento funzionino e che ricerca, quantità decimali e storico vengano gestiti. La prova su iPhone resta da fare. Bozza e storico restano nel browser in cui usi l’app. Il catalogo è integrato e il pulsante Google apre una normale ricerca gratuita in una nuova scheda, senza chiavi API.
+
+```html
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10382f">
+  <title>Registro interventi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #edf3ef;
+      color: #172a24;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    header {
+      padding: 1.6rem 1rem;
+      background: #10382f;
+      color: white;
+    }
+    h1 { margin: 0 auto; max-width: 46rem; font-size: 1.8rem; }
+    main { max-width: 48rem; margin: auto; padding: 1rem; }
+    section {
+      margin-bottom: 1rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border: 1px solid #d5e0d9;
+      border-radius: 1rem;
+      background: white;
+    }
+    h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+    label { display: block; margin: .75rem 0 .25rem; font-weight: 650; }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea {
+      width: 100%;
+      min-width: 0;
+      padding: .65rem;
+      border: 1px solid #82978a;
+      border-radius: .5rem;
+      background: white;
+      color: inherit;
+    }
+    textarea { min-height: 7rem; resize: vertical; }
+    button {
+      min-height: 44px;
+      padding: .5rem .85rem;
+      border: 1px solid #82978a;
+      border-radius: .5rem;
+      background: #edf3ef;
+      color: #172a24;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: default; }
+    .primario { background: #135846; color: white; border-color: #135846; }
+    .riga { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .riga > div { flex: 1; min-width: 7rem; }
+    #tempo { margin: .2rem 0 .8rem; font: 700 2.8rem/1.2 ui-monospace, monospace; }
+    #google { display: inline-block; margin: .6rem 0; color: #135846; }
+    #google[hidden] { display: none; }
+    #materiali { padding-left: 1.4rem; }
+    #materiali li { margin-bottom: .5rem; overflow-wrap: anywhere; }
+    form > .primario { margin-top: .9rem; }
+    #stato { margin: .6rem 0 0; }
+    #stato:empty { margin: 0; }
+    details { border-top: 1px solid #d5e0d9; padding: .75rem 0; }
+    details p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    summary { cursor: pointer; font-weight: 650; overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid #186fbc; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header><h1>Registro interventi</h1></header>
+
+  <main>
+    <section aria-labelledby="titolo-intervento">
+      <h2 id="titolo-intervento">Intervento in corso</h2>
+      <label for="cliente">Cliente</label>
+      <input id="cliente" form="salva" required maxlength="200" placeholder="Nome o ragione sociale">
+
+      <label for="lavoro">Descrizione del lavoro</label>
+      <textarea id="lavoro" form="salva" placeholder="Annota il lavoro svolto"></textarea>
+    </section>
+
+    <section aria-labelledby="titolo-timer">
+      <h2 id="titolo-timer">Cronometro</h2>
+      <div id="tempo" role="timer" aria-label="Tempo trascorso">00:00:00</div>
+      <div class="riga">
+        <button id="avvia" class="primario" type="button">Avvia / Riprendi</button>
+        <button id="pausa" type="button">Pausa</button>
+        <button id="azzera" type="button">Azzera</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="titolo-materiali">
+      <h2 id="titolo-materiali">Materiali</h2>
+      <label for="cerca">Cerca nel catalogo</label>
+      <input id="cerca" type="search" placeholder="Es. cavo 2,5 o WAGO 221-413">
+
+      <label for="risultati">Articoli del catalogo</label>
+      <select id="risultati"></select>
+      <a id="google" target="_blank" rel="noopener noreferrer" hidden>Cerca su Google (nuova scheda)</a>
+
+      <form id="aggiunta">
+        <label for="articolo">Nome del materiale</label>
+        <input id="articolo" required maxlength="200" placeholder="Scegli dal catalogo o scrivi qui">
+
+        <div class="riga">
+          <div>
+            <label for="quantita">Quantità</label>
+            <input id="quantita" type="number" step="any" min="0.001" value="1" required>
+          </div>
+          <div>
+            <label for="unita">Unità</label>
+            <select id="unita">
+              <option value="pz">Pezzi</option>
+              <option value="m">Metri</option>
+              <option value="conf.">Confezioni</option>
+              <option value="rotoli">Rotoli</option>
+            </select>
+          </div>
+        </div>
+        <button class="primario" type="submit">Aggiungi materiale</button>
+      </form>
+      <ul id="materiali" aria-label="Materiali aggiunti"></ul>
+    </section>
+
+    <section aria-label="Salvataggio">
+      <form id="salva">
+        <button class="primario" type="submit">Salva intervento</button>
+      </form>
+      <p id="stato" role="status"></p>
+    </section>
+
+    <section aria-labelledby="titolo-storico">
+      <h2 id="titolo-storico">Storico interventi</h2>
+      <div id="storico"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const key = 'registro-interventi.v1';
+    const empty = () => ({ cliente: '', lavoro: '', ms: 0, avvio: null, materiali: [] });
+    let dati = { bozza: empty(), storico: [] };
+
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) dati = JSON.parse(saved);
+    } catch {
+      $('stato').textContent = 'Impossibile leggere i dati salvati.';
+    }
+
+    function salva(prossimi = dati) {
+      try {
+        localStorage.setItem(key, JSON.stringify(prossimi));
+        dati = prossimi;
+        $('stato').textContent = '';
+        return true;
+      } catch {
+        $('stato').textContent = 'Salvataggio locale non riuscito. Riprova prima di chiudere.';
+        return false;
+      }
+    }
+
+    function durata(b = dati.bozza) {
+      return b.ms + (b.avvio === null ? 0 : Math.max(0, Date.now() - b.avvio));
+    }
+
+    function orario(ms) {
+      const sec = Math.floor(ms / 1000);
+      return [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60]
+        .map(n => String(n).padStart(2, '0')).join(':');
+    }
+
+    function mostraTimer() {
+      $('tempo').textContent = orario(durata());
+      $('avvia').disabled = dati.bozza.avvio !== null;
+      $('pausa').disabled = dati.bozza.avvio === null;
+    }
+
+    $('avvia').onclick = () => {
+      if (dati.bozza.avvio === null) dati.bozza.avvio = Date.now();
+      salva();
+      mostraTimer();
+    };
+
+    $('pausa').onclick = () => {
+      dati.bozza.ms = durata();
+      dati.bozza.avvio = null;
+      salva();
+      mostraTimer();
+    };
+
+    $('azzera').onclick = () => {
+      dati.bozza.ms = 0;
+      dati.bozza.avvio = null;
+      salva();
+      mostraTimer();
+    };
+
+    function elemento(tag, testo) {
+      const el = document.createElement(tag);
+      el.textContent = testo;
+      return el;
+    }
+
+    const catalogo = [
+      'Cavo unipolare FS17 1,5 mm²', 'Cavo unipolare FS17 2,5 mm²',
+      'Cavo unipolare FS17 4 mm²', 'Cavo unipolare FS17 6 mm²',
+      'Cavo multipolare FG16OR16 3G1,5', 'Cavo multipolare FG16OR16 3G2,5',
+      'Tubo corrugato Ø16', 'Tubo corrugato Ø20', 'Tubo corrugato Ø25',
+      'Canalina 20×10', 'Canalina 40×25', 'Scatola da incasso 503',
+      'Scatola di derivazione 100×100', 'Supporto 3 moduli', 'Placca 3 moduli',
+      'Interruttore unipolare', 'Deviatore', 'Invertitore', 'Pulsante NA',
+      'Presa bipasso 10/16 A', 'Presa Schuko', 'Presa RJ45 Cat 6',
+      'Morsetto a leva WAGO 221-412', 'Morsetto a leva WAGO 221-413',
+      'Magnetotermico 1P+N C10', 'Magnetotermico 1P+N C16',
+      'Differenziale 2P 25 A 30 mA tipo A', 'Quadro DIN 12 moduli',
+      'Relè passo-passo Finder 26.01', 'Lampadina LED E27',
+      'Faretto LED GU10', 'Alimentatore LED 24 V', 'Nastro isolante',
+      'Fascetta cablaggio', 'Pressacavo M20', 'Capocorda a puntale'
+    ];
+
+    const normalizza = s => s.toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/,/g, '.').trim();
+
+    function cerca() {
+      const query = $('cerca').value.trim();
+      const parole = normalizza(query).split(/\s+/);
+      const risultati = catalogo.filter(nome => parole.every(p => normalizza(nome).includes(p)));
+
+      $('risultati').replaceChildren();
+      $('risultati').append(elemento('option', risultati.length ? 'Scegli un articolo' : 'Nessun articolo trovato'));
+      $('risultati').options[0].value = '';
+      for (const nome of risultati) $('risultati').append(elemento('option', nome));
+
+      $('google').hidden = !query;
+      $('google').href = 'https://www.google.com/search?q=' + encodeURIComponent(query + ' materiale elettrico');
+    }
+
+    $('cerca').oninput = cerca;
+    $('risultati').onchange = () => {
+      if ($('risultati').value) $('articolo').value = $('risultati').value;
+    };
+
+    $('aggiunta').onsubmit = e => {
+      e.preventDefault();
+      const nome = $('articolo').value.trim();
+      const quantita = $('quantita').valueAsNumber;
+      if (!nome || !Number.isFinite(quantita) || quantita <= 0) return;
+
+      dati.bozza.materiali.push({ nome, quantita, unita: $('unita').value });
+      salva();
+      $('aggiunta').reset();
+      mostraMateriali();
+    };
+
+    function riga(m) {
+      return elemento('li', m.nome + ' · ' + m.quantita.toLocaleString('it-IT') + ' ' + m.unita);
+    }
+
+    function mostraMateriali() {
+      $('materiali').replaceChildren();
+      dati.bozza.materiali.forEach((m, indice) => {
+        const li = riga(m);
+        const rimuovi = elemento('button', 'Rimuovi');
+        rimuovi.type = 'button';
+        rimuovi.setAttribute('aria-label', 'Rimuovi ' + m.nome);
+        rimuovi.onclick = () => {
+          dati.bozza.materiali.splice(indice, 1);
+          salva();
+          mostraMateriali();
+        };
+        li.append(' ', rimuovi);
+        $('materiali').append(li);
+      });
+    }
+
+    function mostraStorico() {
+      $('storico').replaceChildren();
+      if (!dati.storico.length) $('storico').append(elemento('p', 'Nessun intervento salvato.'));
+
+      for (const intervento of dati.storico) {
+        const scheda = elemento('details', '');
+        scheda.append(elemento('summary', intervento.cliente + ' · ' +
+          new Date(intervento.data).toLocaleString('it-IT') + ' · ' + orario(intervento.ms)));
+        scheda.append(elemento('p', intervento.lavoro || 'Nessuna descrizione.'));
+
+        if (intervento.materiali.length) {
+          const lista = elemento('ul', '');
+          for (const m of intervento.materiali) lista.append(riga(m));
+          scheda.append(lista);
+        }
+        $('storico').append(scheda);
+      }
+    }
+
+    for (const campo of ['cliente', 'lavoro']) {
+      $(campo).value = dati.bozza[campo];
+      $(campo).oninput = () => {
+        dati.bozza[campo] = $(campo).value;
+        salva();
+      };
+    }
+
+    $('salva').onsubmit = e => {
+      e.preventDefault();
+      const cliente = $('cliente').value.trim();
+
+      if (!cliente) {
+        $('stato').textContent = 'Inserisci il nome del cliente.';
+        $('cliente').focus();
+        return;
+      }
+
+      const intervento = {
+        cliente,
+        lavoro: $('lavoro').value.trim(),
+        ms: durata(),
+        materiali: dati.bozza.materiali,
+        data: new Date().toISOString()
+      };
+
+      if (!salva({ bozza: empty(), storico: [intervento, ...dati.storico] })) return;
+
+      $('salva').reset();
+      $('aggiunta').reset();
+      $('cerca').value = '';
+      cerca();
+      mostraTimer();
+      mostraMateriali();
+      mostraStorico();
+      $('stato').textContent = 'Intervento salvato nello storico.';
+    };
+
+    cerca();
+    mostraTimer();
+    mostraMateriali();
+    mostraStorico();
+    setInterval(mostraTimer, 250);
+  </script>
+</body>
+</html>
+```
