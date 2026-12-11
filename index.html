@@ -91,7 +91,18 @@
       top: -91%;
       filter: brightness(1.18) contrast(1.2);
     }
-    #risultati + a, #cataloghi-produttori a { color: #ff9aa4; }
+    #scheda-materiale a, #cataloghi-produttori a { color: #ff9aa4; }
+    #scheda-materiale { margin: .6rem 0; }
+    #scheda-materiale img {
+      display: block;
+      width: min(100%, 14rem);
+      max-height: 12rem;
+      object-fit: contain;
+      border-radius: .5rem;
+      background: white;
+      margin: .5rem 0;
+    }
+    #scheda-materiale img[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -107,6 +118,15 @@
       <h2 id="titolo-intervento">Intervento in corso</h2>
       <label for="cliente">Cliente</label>
       <input id="cliente" form="salva" required maxlength="200" placeholder="Nome o ragione sociale">
+
+      <label for="dipendente">Dipendente</label>
+      <select id="dipendente" form="salva">
+        <option value="">Scegli un dipendente</option>
+        <option value="Samuele">Samuele</option>
+        <option value="Akram">Akram</option>
+        <option value="Dalibor">Dalibor</option>
+        <option value="Simone">Simone</option>
+      </select>
 
       <label for="lavoro">Descrizione del lavoro</label>
       <textarea id="lavoro" form="salva" placeholder="Annota il lavoro svolto"></textarea>
@@ -177,7 +197,7 @@
   <script>
     const $ = id => document.getElementById(id);
     const key = 'registro-interventi.v1';
-    const empty = () => ({ cliente: '', lavoro: '', ms: 0, avvio: null, materiali: [] });
+    const empty = () => ({ cliente: '', lavoro: '', dipendente: '', ms: 0, avvio: null, materiali: [] });
     let dati = { bozza: empty(), storico: [] };
 
     try {
@@ -321,6 +341,7 @@
         const scheda = elemento('details', '');
         scheda.append(elemento('summary', intervento.cliente + ' · ' +
           new Date(intervento.data).toLocaleString('it-IT') + ' · ' + orario(intervento.ms)));
+        if (intervento.dipendente) scheda.append(elemento('p', 'Dipendente: ' + intervento.dipendente));
         scheda.append(elemento('p', intervento.lavoro || 'Nessuna descrizione.'));
 
         if (intervento.materiali.length) {
@@ -332,12 +353,14 @@
       }
     }
 
-    for (const campo of ['cliente', 'lavoro']) {
-      $(campo).value = dati.bozza[campo];
-      $(campo).oninput = () => {
+    for (const campo of ['cliente', 'lavoro', 'dipendente']) {
+      $(campo).value = dati.bozza[campo] ?? "";
+      const salvaCampo = () => {
         dati.bozza[campo] = $(campo).value;
         salva();
       };
+      if (campo === 'dipendente') $(campo).onchange = salvaCampo;
+      else $(campo).oninput = salvaCampo;
     }
 
     $('salva').onsubmit = e => {
@@ -352,6 +375,7 @@
 
       const intervento = {
         cliente,
+        dipendente: $('dipendente').value,
         lavoro: $('lavoro').value.trim(),
         ms: durata(),
         materiali: dati.bozza.materiali,
@@ -388,6 +412,262 @@
   const elettrocanali = 'https://www.elettrocanali.com/wp-content/uploads/2025/05/EC25LISGEN-IT.pdf#page=6';
 
   const schede = [
+    ["Gewiss Chorusmart nero GW12001 · Interruttore unipolare 250v ac - 16ax - neutro - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12001"],
+    ["Gewiss Chorusmart nero GW12002 · Interruttore unipolare 250v ac - 16ax illuminabile - con diffusore - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12002"],
+    ["Gewiss Chorusmart nero GW12003 · Interruttore unipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12003"],
+    ["Gewiss Chorusmart nero GW12021 · Interruttore unipolare 250v ac - 10ax - neutro - 1/2 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12021"],
+    ["Gewiss Chorusmart nero GW12022 · Interruttore unipolare 250v ac - 10ax illuminabile - con diffusore - 1/2 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12022"],
+    ["Gewiss Chorusmart nero GW12031 · Interruttore unipolare 250v ac - 16ax - neutro - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12031"],
+    ["Gewiss Chorusmart nero GW12032 · Interruttore unipolare 250v ac - 16ax illuminabile - con diffusore - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12032"],
+    ["Gewiss Chorusmart nero GW12033 · Interruttore unipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12033"],
+    ["Gewiss Chorusmart nero GW12004 · Interruttore bipolare 250v ac - 16ax - neutro - simbolo 0/1 - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12004"],
+    ["Gewiss Chorusmart nero GW12005 · Interruttore bipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12005"],
+    ["Gewiss Chorusmart nero GW12006 · Interruttore bipolare 250v ac - 10ax con chiave - simbolo 0/1 - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12006"],
+    ["Gewiss Chorusmart nero GW12034 · Interruttore bipolare 250v ac - 16ax - neutro - simbolo 0/1 - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12034"],
+    ["Gewiss Chorusmart nero GW12035 · Interruttore bipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12035"],
+    ["Gewiss Chorusmart nero GW12007 · Interruttore bipolare 250v ac per impieghi gravosi - 25a - neutro - simbolo 0/1 - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12007"],
+    ["Gewiss Chorusmart nero GW12051 · Deviatore unipolare 250v ac - 16ax - neutro - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12051"],
+    ["Gewiss Chorusmart nero GW12052 · Deviatore unipolare 250v ac - 16ax illuminabile - con diffusore - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12052"],
+    ["Gewiss Chorusmart nero GW12053 · Deviatore unipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12053"],
+    ["Gewiss Chorusmart nero GW12054 · Deviatore unipolare 250v ac - 10ax - con chiave - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12054"],
+    ["Gewiss Chorusmart nero GW12061 · Deviatore unipolare 250v ac - 10ax - neutro - 1/2 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12061"],
+    ["Gewiss Chorusmart nero GW12071 · Deviatore unipolare 250v ac - 16ax - neutro - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12071"],
+    ["Gewiss Chorusmart nero GW12072 · Deviatore unipolare 250v ac - 16ax illuminabile - con diffusore - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12072"],
+    ["Gewiss Chorusmart nero GW12073 · Deviatore unipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12073"],
+    ["Gewiss Chorusmart nero GW12091 · Invertitore unipolare 250v ac - 16ax - neutro - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12091"],
+    ["Gewiss Chorusmart nero GW12092 · Invertitore unipolare 250v ac - 16ax illuminabile - con diffusore - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12092"],
+    ["Gewiss Chorusmart nero GW12093 · Invertitore unipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12093"],
+    ["Gewiss Chorusmart nero GW12101 · Invertitore unipolare 250v ac - 16ax - neutro - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12101"],
+    ["Gewiss Chorusmart nero GW12102 · Invertitore unipolare 250v ac - 16ax illuminabile - con diffusore - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12102"],
+    ["Gewiss Chorusmart nero GW12103 · Invertitore unipolare 250v ac - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12103"],
+    ["Gewiss Chorusmart nero GW12121 · Commutatore unipolare 250v ac - 10ax - neutro - simbolo su-giu' - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12121"],
+    ["Gewiss Chorusmart nero GW12123 · Commutatore unipolare 250v ac - 10ax - neutro - simbolo su-giu' - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12123"],
+    ["Gewiss Chorusmart nero GW12122 · Commutatore bipolare - 250v ac - 10ax - neutro - simbolo su-giu' - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12122"],
+    ["Gewiss Chorusmart nero GW12131 · Pulsante unipolare 250v ac - na 16a - neutro - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12131"],
+    ["Gewiss Chorusmart nero GW12132 · Pulsante unipolare 250v ac - na 16a illuminabile - con diffusore - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12132"],
+    ["Gewiss Chorusmart nero GW12133 · Pulsante unipolare 250v ac - na 16a illuminabile - con lente neutra sostituibile - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12133"],
+    ["Gewiss Chorusmart nero GW12136 · Pulsante unipolare 250v ac - na 16a - tirante - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12136"],
+    ["Gewiss Chorusmart nero GW12137 · Pulsante unipolare 250v ac - nc 16a - neutro - simbolo 0 rosso - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12137"],
+    ["Gewiss Chorusmart nero GW12138 · Pulsante unipolare 250v ac - nc+na 16a - arresto - lente rossa - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12138"],
+    ["Gewiss Chorusmart nero GW12139 · Pulsante unipolare 250v ac - na+nc 16a - marcia - lente verde - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12139"],
+    ["Gewiss Chorusmart nero GW12140 · Pulsante unipolare 250v ac - na+na 10a - con interblocco - simbolo su- giu' - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12140"],
+    ["Gewiss Chorusmart nero GW12141 · Pulsante unipolare 250v ac - na+na 16a - doppio - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12141"],
+    ["Gewiss Chorusmart nero GW12142 · Pulsante unipolare 250v ac - na 16a - diffusore verde - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12142"],
+    ["Gewiss Chorusmart nero GW12143 · Pulsante unipolare 250v ac - na 16a - diffusore rosso- 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12143"],
+    ["Gewiss Chorusmart nero GW12144 · Pulsante unipolare 250v ac - na 16a - diffusore opale - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12144"],
+    ["Gewiss Chorusmart nero GW12151 · Pulsante unipolare 250v ac - na 16a illuminabile - con lente neutra sostituibile -simbolo luce - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12151"],
+    ["Gewiss Chorusmart nero GW12152 · Pulsante unipolare 250v ac - na 16a illuminabile - con lente neutra sostituibile - simbolo chiave - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12152"],
+    ["Gewiss Chorusmart nero GW12153 · Pulsante unipolare 250v ac - na 16a illuminabile - con lente neutra sostituibile - simbolo campanello - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12153"],
+    ["Gewiss Chorusmart nero GW12161 · Pulsante unipolare 250v ac - na 10a - neutro - 1/2 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12161"],
+    ["Gewiss Chorusmart nero GW12162 · Pulsante unipolare 250v ac - na 10a illuminabile - con diffusore - 1/2 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12162"],
+    ["Gewiss Chorusmart nero GW12171 · Pulsante unipolare 250v ac - na 16a - neutro - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12171"],
+    ["Gewiss Chorusmart nero GW12172 · Pulsante unipolare 250v ac - na 16a illuminabile - con diffusore - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12172"],
+    ["Gewiss Chorusmart nero GW12173 · Pulsante unipolare 250v ac - na 16a illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12173"],
+    ["Gewiss Chorusmart nero GW12135 · Pulsante bipolare 250v ac - na 16a illuminabile - con lente neutra sostituibile - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12135"],
+    ["Gewiss Chorusmart nero GW12145 · Pulsante bipolare 250v ac - na 10a - con chiave - 1 modulo - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12145"],
+    ["Gewiss Chorusmart nero GW12191 · Pulsante con targa portanome illuminabile 250v ac - na 10a - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12191"],
+    ["Gewiss Chorusmart nero GW12192 · Pulsante con targa portanome illuminabile 250v ac - na 10a - 3 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12192"],
+    ["Gewiss Chorusmart nero GW12031F · Interruttore unipolare 250v ac - morsetti cablaggio rapido - 16ax - neutro - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12031F"],
+    ["Gewiss Chorusmart nero GW12032F · Interruttore unipolare 250v ac - morsetti cablaggio rapido - 16ax illuminabile - con diffusore - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12032F"],
+    ["Gewiss Chorusmart nero GW12033F · Interruttore unipolare 250v ac - morsetti cablaggio rapido - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12033F"],
+    ["Gewiss Chorusmart nero GW12034F · Interruttore bipolare 250v ac - morsetti cablaggio rapido - 16ax - neutro - simbolo 0/1 - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12034F"],
+    ["Gewiss Chorusmart nero GW12035F · Interruttore bipolare 250v ac - morsetti cablaggio rapido - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12035F"],
+    ["Gewiss Chorusmart nero GW12071F · Deviatore unipolare 250v ac - morsetti cablaggio rapido - 16ax - neutro - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12071F"],
+    ["Gewiss Chorusmart nero GW12072F · Deviatore unipolare 250v ac - morsetti cablaggio rapido - 16ax illuminabile - con diffusore - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12072F"],
+    ["Gewiss Chorusmart nero GW12073F · Deviatore unipolare 250v ac - morsetti cablaggio rapido - 16ax illuminabile - con lente neutra sostituibile - 2 moduli - nero satinato","https://www.gewiss.com/it/it/prodotti/product.1000000.1000041.GW12073F"],
+    ["Vimar 8000 08000 · Interruttore 1P 10AX","https://www.vimar.com/it/it/catalog/product/index/code/08000"],
+    ["Vimar 8000 08001 · Interruttore 1P 16AX","https://www.vimar.com/it/it/catalog/product/index/code/08001"],
+    ["Vimar 8000 08005 · Deviatore 1P 16AX","https://www.vimar.com/it/it/catalog/product/index/code/08005"],
+    ["Vimar Eikon 20001 · Interruttore 1P 16AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/20001"],
+    ["Vimar Eikon 20003 · Tre interruttori 1P 20AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/20003"],
+    ["Vimar Eikon 20005 · Deviatore 1P 16AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/20005"],
+    ["Vimar Eikon 20008 · Pulsante 1P NO 10A grigio","https://www.vimar.com/it/it/catalog/product/index/code/20008"],
+    ["Vimar Eikon 20013 · Invertitore 1P 16AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/20013"],
+    ["Vimar Eikon 20016 · Interruttore 2P 20AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/20016"],
+    ["Vimar Eikon 20017 · Interruttore 2P 32A grigio","https://www.vimar.com/it/it/catalog/product/index/code/20017"],
+    ["Vimar Eikon 20201 · Presa 2P+T 10A P11 grigio","https://www.vimar.com/it/it/catalog/product/index/code/20201"],
+    ["Vimar Eikon 20203 · Presa 2P+T 16A P17/11 grigio","https://www.vimar.com/it/it/catalog/product/index/code/20203"],
+    ["Vimar Eikon 20210 · Presa 2P+T 16A universale grigio","https://www.vimar.com/it/it/catalog/product/index/code/20210"],
+    ["Vimar Eikon 20041 · Copriforo grigio","https://www.vimar.com/it/it/catalog/product/index/code/20041"],
+    ["Vimar Arké 19000 · Interruttore 1P 10AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/19000"],
+    ["Vimar Arké 19001 · Interruttore 1P 16AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/19001"],
+    ["Vimar Arké 19004 · Deviatore 1P 10AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/19004"],
+    ["Vimar Arké 19005 · Deviatore 1P 16AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/19005"],
+    ["Vimar Arké 19008 · Pulsante 1P NO 10A grigio","https://www.vimar.com/it/it/catalog/product/index/code/19008"],
+    ["Vimar Arké 19013 · Invertitore 1P 16AX grigio","https://www.vimar.com/it/it/catalog/product/index/code/19013"],
+    ["Vimar Arké 19201 · Presa 2P+T 10A P11 grigio","https://www.vimar.com/it/it/catalog/product/index/code/19201"],
+    ["Vimar Arké 19203 · Presa 2P+T 16A P17/11 grigio","https://www.vimar.com/it/it/catalog/product/index/code/19203"],
+    ["Vimar Arké 19210 · Presa 2P+T 16A universale grigio","https://www.vimar.com/it/it/catalog/product/index/code/19210"],
+    ["Vimar Plana 14000 · Interruttore 1P 10AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14000"],
+    ["Vimar Plana 14001 · Interruttore 1P 16AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14001"],
+    ["Vimar Plana 14003 · Tre interruttori 1P 20AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14003"],
+    ["Vimar Plana 14004 · Deviatore 1P 10AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14004"],
+    ["Vimar Plana 14005 · Deviatore 1P 16AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14005"],
+    ["Vimar Plana 14008 · Pulsante 1P NO 10A bianco","https://www.vimar.com/it/it/catalog/product/index/code/14008"],
+    ["Vimar Plana 14013 · Invertitore 1P 16AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14013"],
+    ["Vimar Plana 14016 · Interruttore 2P 20AX bianco","https://www.vimar.com/it/it/catalog/product/index/code/14016"],
+    ["Vimar Plana 14201 · Presa 2P+T 10A P11 bianco","https://www.vimar.com/it/it/catalog/product/index/code/14201"],
+    ["Vimar Plana 14203 · Presa 2P+T 16A P17/11 bianco","https://www.vimar.com/it/it/catalog/product/index/code/14203"],
+    ["Vimar Plana 14210 · Presa 2P+T 16A universale bianco","https://www.vimar.com/it/it/catalog/product/index/code/14210"],
+    ["Vimar Linea 30000 · Meccanismo interruttore 1P 10AX","https://www.vimar.com/it/it/catalog/product/index/code/30000"],
+    ["Vimar Linea 30004 · Meccanismo deviatore 1P 10AX","https://www.vimar.com/it/it/catalog/product/index/code/30004"],
+    ["Vimar Linea 30008 · Meccanismo pulsante 1P NO 10A","https://www.vimar.com/it/it/catalog/product/index/code/30008"],
+    ["Vimar By-me 01411 · Gateway domotica By-me","https://www.vimar.com/it/it/catalog/product/index/code/01411"],
+    ["Vimar By-me 01455 · Modulo controllo carichi 3 IN sens. tor.","https://www.vimar.com/it/it/catalog/product/index/code/01455"],
+    ["Vimar Eikon Tactil 21119 · Comando elettronico a relè","https://www.vimar.com/it/it/catalog/product/index/code/21119"],
+    ["Vimar Idea 16104 · Pulsante 1P NC 16A grigio","https://www.vimar.com/it/it/catalog/product/index/code/16104"],
+    ["Vimar Idea 16209 · Presa 2P+T 16A P30 grigio","https://www.vimar.com/it/it/catalog/product/index/code/16209"],
+    ["Vimar Idea 16335 · Presa RJ11 6/4 grigio","https://www.vimar.com/it/it/catalog/product/index/code/16335"],
+    ["BTicino Living Now K4001 · Interruttore 1P 10 AX, 250 Va.c., morsetti vite/piastrina","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4001"],
+    ["BTicino Living Now K4003 · Deviatore1P 10 AX, 250 Va.c., morsetti vite/piastrina, illuminabile","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4003"],
+    ["BTicino Living Now K4004 · Invertitore 1P 10 AX, 250 Va.c., morsetti vite/piastrina - 1 modulo","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4004"],
+    ["BTicino Living Now K4005 · Pulsante 1P (NO) 10 A, 250 Va.c., morsetti vite/piastrina","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4005"],
+    ["BTicino Living Now K4703 · Supporto 3 moduli fornito con valva di protezione","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4703"],
+    ["BTicino Living Now KA4803KG · Placca Living Now 3 moduli - nero - materiale: plastica","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-KA4803KG"],
+    ["BTicino Living Now K4500C · Gateway per creare un installazione connessa della casa. Può essere","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4500C"],
+    ["BTicino Living Now K4027C · Comando tapparella connesso. Permette di controllare una","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-K4027C"],
+    ["BTicino Matix AM5001 · Interruttore 1P 10 AX 250Va.c. - colore bianco","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5001"],
+    ["BTicino Matix AM5003 · Deviatore 1P 10AX 250Va.c. - colore bianco","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5003"],
+    ["BTicino Matix AM5005 · Pulsante 1P NO 10A 250V ac illuminabile - colore bianco","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5005"],
+    ["BTicino Matix AM5012 · Invertitore 10 AX 250 Va.c. - colore bianco","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5012"],
+    ["BTicino Matix AM5180 · Presa bipasso standard Italia 2P+T 10/16A con alveoli schermati","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5180"],
+    ["BTicino Matix AM5113 · Presa standard Italia 2P+T 10A 250v ac - interasse 19 mm - alveoli","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5113"],
+    ["BTicino Matix 503SA · Supporto a 3 moduli per scatola art. 503E, art. 503AP - per placche","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-503SA"],
+    ["BTicino Matix AM5041 · Suoneria in bronzo 230V ac - colore bianco","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5041"],
+    ["BTicino Matix AM5048 · Ronzatore 230V ac - colore bianco","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-AM5048"],
+    ["BTicino MatixGO J4703 · Supporto 3 moduli - fissaggio con viti","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-J4703"],
+    ["BTicino MatixGO JW4001 · Interruttore basculante 1P 10AX – 250 Va.c. - illuminabile con led","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-JW4001"],
+    ["BTicino MatixGO JW4003 · Deviatore basculante 1P 10AX – 250 Va.c. - illuminabile con led","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-JW4003"],
+    ["BTicino MatixGO JW4005 · Pulsante basculante 1P (NO) 10A – 250 Va.c. - illuminabile con led","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-JW4005"],
+    ["BTicino MatixGO JW4180 · Presa bipasso 2P+T 16 A 250 Va.c.- interasse 19 mm e 26 mm","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-JW4180"],
+    ["BTicino Axolute HC4180 · Presa 2P+T 10/16A 250 Vac - bipasso interasse 19mm e 26mm","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-HC4180"],
+    ["BTicino Axolute HS4180 · Presa 2P+T 10/16A 250 Vac - bipasso interasse 19mm e 26mm","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-HS4180"],
+    ["BTicino Axolute HD4180 · Presa 2P+T 10/16A 250 Vac - bipasso interasse 19mm e 26mm","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-HD4180"],
+    ["BTicino Magic 5001 · Interruttore 1P 16AX 250V a.c.","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-5001"],
+    ["BTicino Magic 5003 · Deviatore 1P 16AX 250V a.c.","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-5003"],
+    ["BTicino Magic 5012 · Invertitore 16A 250 Vac","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-5012"],
+    ["BTicino Magic 5180 · Presa bipasso standard Italia 2P+T 10/16 A 250 Vac con alveoli","https://catalogo.bticino.it/pdf/scheda-prodotto/BTI-5180"],
+    ["Fadini Trifo 11 · Dispositivo elettronico di sicurezza","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini Difo 33 · Dispositivo elettronico di comando","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini Orbita 57 · Dispositivo elettronico di sicurezza","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini Arpo 58 · Dispositivo elettronico a batteria","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.PH · Dispositivo di sicurezza 12/24 V","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.K · Dispositivo di comando 24 V","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.EK · Dispositivo di comando 24 V","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.DGT · Dispositivo di comando 12/24 V","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.SAPE · Dispositivo di comando","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.PB · Dispositivo di comando 24 V","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini ZERO.L · Dispositivo di segnalazione","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini GECO 9 · Dispositivo elettronico 24 V","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini VIX 53 · Dispositivo radio","https://fadini.net/it/prodotti/elettronica-di-comando-e-sicurezza"],
+    ["Fadini Elpro S20 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro S40 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro S50 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 64 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 65 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 12 EVO · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 70/3 PLUS · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 37 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 37 DS · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 37 HP · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 35 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 42 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 43 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 7 RP · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 6 EXP · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 88 EXP · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro 980 · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Elpro XE · Programmatore elettronico","https://fadini.net/it/prodotti/programmatori-elettronici-di-comando"],
+    ["Fadini Barri 88 · Barriera automatica","https://fadini.net/it/prodotti/barriere-automatiche"],
+    ["FAAC 391 E 104576 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=73"],
+    ["FAAC 391 104577 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=73"],
+    ["FAAC 413 230V 104413 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=65"],
+    ["FAAC 390 230V 104570 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=145"],
+    ["FAAC Lampeggiatore XLED 410029 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC Coppia di fotocellule XP 20B D 785103 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC Pulsante a chiave e di comando XK10 B 401304 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC Serratura con chiave personalizzata 71275101 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC Ricevente XF 433 MHz 787831 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC Trasmittente 2 canali XT2 433 SLH LR 787007 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC ENERGY kit 24V SAFE 104575 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=38"],
+    ["FAAC Scheda elettronica E045S 790077 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=34"],
+    ["FAAC MASTER kit 230V 104415445 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=34"],
+    ["FAAC HYBRID kit 24V SAFE 105683 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=31"],
+    ["FAAC RAPID kit 24V SAFE&GREEN 1059995 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=45"],
+    ["FAAC RAPID kit 800 Kg - 24V SAFE&GREEN 105083 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=45"],
+    ["FAAC Apparecchiatura elettronica E024S con contenitore 790286 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=36"],
+    ["FAAC HANDY kit 24V SAFE 105998 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=36"],
+    ["FAAC 400 CBC 104205 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=79"],
+    ["FAAC 400 SB 104206 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=79"],
+    ["FAAC 400 SBS 104203 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=79"],
+    ["FAAC 400 CBAC 104201 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=79"],
+    ["FAAC 400 CBAC L 104202 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=79"],
+    ["FAAC 400 SBS L 104220 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=79"],
+    ["FAAC 422 CBAC 104200 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=77"],
+    ["FAAC 422 SBS 104210 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=77"],
+    ["FAAC 770N 230V 10675201 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=87"],
+    ["FAAC 412 dx 104470 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=63"],
+    ["FAAC 412 sx 104471 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=63"],
+    ["FAAC C720 24V 109320 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=99"],
+    ["FAAC C721 24V 109321 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=101"],
+    ["FAAC 844 C Z16 109925 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=113"],
+    ["FAAC 844♦ 109926 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=113"],
+    ["FAAC 844 ER 3PH 109924 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=115"],
+    ["FAAC 844 E R Z16 109837 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=111"],
+    ["FAAC 844 R 109838 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=111"],
+    ["FAAC Scheda elettronica 780D 63000710 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=111"],
+    ["FAAC Apparecchiatura elettronica 578D 790922 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=111"],
+    ["FAAC Scheda elettronica E145S 790076 · Accessorio o componente FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=111"],
+    ["FAAC 746 C Z16 109745 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=109"],
+    ["FAAC 746 C Z20 109746 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=109"],
+    ["FAAC B614 ROSSO RAL 3020 104614 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=151"],
+    ["FAAC B614 GRIGIO RAL 9006 104613 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=151"],
+    ["FAAC 620 rettangolare articolataA(*) = 1315 ÷ 1814 mm 1047048 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=159"],
+    ["FAAC B680H 104680 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=167"],
+    ["FAAC 541 V 109542 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=131"],
+    ["FAAC 560 CBAC 104561 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=147"],
+    ["FAAC 560 SB 104562 · Modello da catalogo FAAC","https://www.faac.it/hubfs/FAAC.IT/Downloads/Catalogo_Prodotti_FAAC_2024.pdf#page=147"],
+    ["FAAC 104468 · 402 CBC · Attuatore oleodinamico 230 V","https://www.faac.it/prodotti/402-attuatore-oleodinamico-230v"],
+    ["FAAC 104474 · 402 SBS · Attuatore oleodinamico 230 V","https://www.faac.it/prodotti/402-attuatore-oleodinamico-230v"],
+    ["FAAC 104415 · 415 230 V · Attuatore elettromeccanico","https://www.faac.it/prodotti/415-attuatore-elettromeccanico-24v-230v"],
+    ["FAAC 104417 · 415 L 230 V · Attuatore elettromeccanico","https://www.faac.it/prodotti/415-attuatore-elettromeccanico-24v-230v"],
+    ["FAAC 1044151 · 415 24 V · Attuatore elettromeccanico","https://www.faac.it/prodotti/415-attuatore-elettromeccanico-24v-230v"],
+    ["FAAC 1044171 · 415 L 24 V · Attuatore elettromeccanico","https://www.faac.it/prodotti/415-attuatore-elettromeccanico-24v-230v"],
+    ["CISA 11721 50 1 N7 · Elettroserratura da applicare, entrata 50 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 50 2 N7 · Elettroserratura da applicare, entrata 50 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 60 1 N7 · Elettroserratura da applicare, entrata 60 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 60 2 N7 · Elettroserratura da applicare, entrata 60 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 70 1 N7 · Elettroserratura da applicare, entrata 70 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 70 2 N7 · Elettroserratura da applicare, entrata 70 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 80 1 N7 · Elettroserratura da applicare, entrata 80 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 80 2 N7 · Elettroserratura da applicare, entrata 80 mm","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=166"],
+    ["CISA 11721 50 1 · Elettroserratura da applicare, entrata 50 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 50 2 · Elettroserratura da applicare, entrata 50 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 60 1 · Elettroserratura da applicare, entrata 60 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 60 2 · Elettroserratura da applicare, entrata 60 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 70 1 · Elettroserratura da applicare, entrata 70 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 70 2 · Elettroserratura da applicare, entrata 70 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 80 1 · Elettroserratura da applicare, entrata 80 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11721 80 2 · Elettroserratura da applicare, entrata 80 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 50 1 · Elettroserratura da applicare, entrata 50 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 50 2 · Elettroserratura da applicare, entrata 50 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 60 1 · Elettroserratura da applicare, entrata 60 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 60 2 · Elettroserratura da applicare, entrata 60 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 70 1 · Elettroserratura da applicare, entrata 70 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 70 2 · Elettroserratura da applicare, entrata 70 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 80 1 · Elettroserratura da applicare, entrata 80 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 11731 80 2 · Elettroserratura da applicare, entrata 80 mm","https://www.cisa.com/content/dam/cisa/documenti/Brochure-Serrature-CISA-Elettroserratura-da-applicare.pdf#page=1"],
+    ["CISA 1A610 · Elettroserratura da applicare, serie 1A610","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 1A611 · Elettroserratura da applicare, serie 1A611","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 1A630 · Elettroserratura da applicare, serie 1A630","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 1A631 · Elettroserratura da applicare, serie 1A631","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 1A721 · Elettroserratura da applicare, serie 1A721","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 11921 · Elettroserratura da applicare, serie 11921","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 11931 · Elettroserratura da applicare, serie 11931","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 11726 · Elettroserratura da applicare, serie 11726","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 11736 · Elettroserratura da applicare, serie 11736","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 11761 · Elettroserratura da applicare, serie 11761","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
+    ["CISA 11771 · Elettroserratura da applicare, serie 11771","https://www.cisa.com/it/wp-content/uploads/sites/7/2026/02/catalogo-it.pdf#page=199"],
     ["Eaton xPole PL6-C1/1 164754 · Magnetotermico curva C 1 A 1P","https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/circuit-breakers/xpole-rccb/eaton-xpole-protective-devices-catalog-ca019014en-en-us.pdf#page=258"],
     ["Eaton xPole PL6-C2/1 286528 · Magnetotermico curva C 2 A 1P","https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/circuit-breakers/xpole-rccb/eaton-xpole-protective-devices-catalog-ca019014en-en-us.pdf#page=258"],
     ["Eaton xPole PL6-C4/1 286529 · Magnetotermico curva C 4 A 1P","https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/circuit-breakers/xpole-rccb/eaton-xpole-protective-devices-catalog-ca019014en-en-us.pdf#page=258"],
@@ -1467,6 +1747,29 @@
     elencoProduttori.append(voce);
   }
 
+  const fotoPerCodice = new Map([
+    ["GW20572","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/90/68/GW10019068.jpg.transform/1000x1000/da4a906a7fb62280245a3be5e43babaf14ac9658/img.jpeg"],
+    ["GW20571","https://www.gewiss.com/content/dam/gwdam/product/GW/10/00/66/57/GW10006657.jpg.transform/1000x1000/df96ac24927196721e6dd37e1bd81a607cf58017/img.jpeg"],
+    ["GW20203","https://www.gewiss.com/content/dam/gwdam/product/GW/10/00/66/98/GW10006698.jpg.transform/1000x1000/0425938dc3a9661f5c15aea3c42063d94aa4e875/img.jpeg"],
+    ["GW20246","https://www.gewiss.com/content/dam/gwdam/product/GW/00/00/05/12/GW00000512.jpg.transform/1000x1000/c5d75e7abf2b14b328ff2ff7ebd37ed95a9ffba1/img.jpeg"],
+    ["GW20510","https://www.gewiss.com/content/dam/gwdam/product/GW/10/00/66/57/GW10006657.jpg.transform/1000x1000/df96ac24927196721e6dd37e1bd81a607cf58017/img.jpeg"],
+    ["GW12001","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/44/98/GW10014498.jpg.transform/1000x1000/1a0d35b1dc6950e4a755db1ce16c78c05a74ae86/img.jpeg"],
+    ["GW12003","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/55/26/GW10015526.jpg.transform/1000x1000/c862e8ff6eac1c8f147badba233dbedf782408bc/img.jpeg"],
+    ["GW12021","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/55/27/GW10015527.jpg.transform/1000x1000/86c78fda880054b9cbe809f418b80b3f73d78003/img.jpeg"],
+    ["GW12022","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/55/28/GW10015528.jpg.transform/1000x1000/a9e384180d534b162694fdfe1a0fb57cdea6a66f/img.jpeg"],
+    ["GW12031","https://www.gewiss.com/content/dam/gwdam/product/GW/40/00/15/02/GW40001502.svg"],
+    ["GW12004","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/45/88/GW10014588.jpg.transform/1000x1000/f62b4b8fc098675419bba5d95d62fa4c3e448b4e/img.jpeg"],
+    ["GW12005","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/55/26/GW10015526.jpg.transform/1000x1000/c862e8ff6eac1c8f147badba233dbedf782408bc/img.jpeg"],
+    ["GW12006","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/45/15/GW10014515.jpg.transform/1000x1000/2e05f38ea5658c25bc63d2d4212ac827413d9515/img.jpeg"],
+    ["GW12034","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/45/89/GW10014589.jpg.transform/1000x1000/2c84c71268b495b4abacd7f945eaa0f0df80c2d9/img.jpeg"],
+    ["GW12007","https://www.gewiss.com/content/dam/gwdam/product/GW/10/01/45/88/GW10014588.jpg.transform/1000x1000/f62b4b8fc098675419bba5d95d62fa4c3e448b4e/img.jpeg"],
+    ["104468","https://www.faac.it/hs-fs/hubfs/FAAC.IT/HubDB/Prodotti/402/FAAC_402_Attuatore_Cancelli_Battente_Gallery1.jpg?height=1347&name=FAAC_402_Attuatore_Cancelli_Battente_Gallery1.jpg&width=1920"],
+    ["104474","https://www.faac.it/hs-fs/hubfs/FAAC.IT/HubDB/Prodotti/402/FAAC_402_Attuatore_Cancelli_Battente_Gallery1.jpg?height=1347&name=FAAC_402_Attuatore_Cancelli_Battente_Gallery1.jpg&width=1920"],
+    ["104415","https://www.faac.it/hs-fs/hubfs/FAAC.IT/HubDB/Prodotti/415/FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg?height=1347&name=FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg&width=1920"],
+    ["104417","https://www.faac.it/hs-fs/hubfs/FAAC.IT/HubDB/Prodotti/415/FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg?height=1347&name=FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg&width=1920"],
+    ["1044151","https://www.faac.it/hs-fs/hubfs/FAAC.IT/HubDB/Prodotti/415/FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg?height=1347&name=FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg&width=1920"],
+    ["1044171","https://www.faac.it/hs-fs/hubfs/FAAC.IT/HubDB/Prodotti/415/FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg?height=1347&name=FAAC_415_Attuatore_Cancelli_Battente_Gallery1.jpg&width=1920"],
+  ]);
   const collegamenti = new Map(schede);
   const selettore = document.getElementById('risultati');
   const link = document.createElement('a');
@@ -1474,13 +1777,39 @@
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.hidden = true;
-  selettore.after(link);
+  const pannello = elemento('div', '');
+  pannello.id = 'scheda-materiale';
+  pannello.hidden = true;
+
+  const foto = document.createElement('img');
+  foto.hidden = true;
+  foto.referrerPolicy = 'no-referrer';
+  foto.onerror = () => { foto.hidden = true; };
+
+  const immagini = elemento('a', 'Cerca immagini');
+  immagini.target = '_blank';
+  immagini.rel = 'noopener noreferrer';
+  pannello.append(foto, link, ' ', immagini);
+  selettore.after(pannello);
 
   function mostraScheda() {
-    const indirizzo = collegamenti.get(selettore.value);
+    const nome = selettore.value;
+    const indirizzo = collegamenti.get(nome);
+    const codice = nome.split(' · ')[0].split(' ').at(-1);
+    const anteprima = fotoPerCodice.get(codice);
+    pannello.hidden = !nome;
     link.hidden = !indirizzo;
     if (indirizzo) link.href = indirizzo;
     else link.removeAttribute('href');
+
+    immagini.href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(nome);
+    foto.hidden = !anteprima;
+    if (anteprima) {
+      foto.alt = nome.startsWith('FAAC ') ? 'Foto ufficiale della serie FAAC' : 'Foto del prodotto ' + nome;
+      foto.src = anteprima;
+    } else {
+      foto.removeAttribute('src');
+    }
   }
 
   selettore.addEventListener('change', mostraScheda);
