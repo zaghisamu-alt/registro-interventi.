@@ -1819,5 +1819,184 @@
   cerca();
 })();
   </script>
+  <script>
+
+(function () {
+
+  const campo = document.getElementById("lavoro");
+
+  if (!campo) return;
+
+  const contenitore = document.createElement("div");
+
+  contenitore.style.position = "relative";
+
+  campo.before(contenitore);
+
+  contenitore.appendChild(campo);
+
+  const microfono = document.createElement("button");
+
+  microfono.type = "button";
+
+  microfono.textContent = "🎙️";
+
+  microfono.setAttribute("aria-label", "Detta descrizione");
+
+  microfono.style.cssText = `
+
+    position: absolute;
+
+    top: 8px;
+
+    right: 8px;
+
+    width: 44px;
+
+    height: 44px;
+
+    padding: 0;
+
+    border-radius: 12px;
+
+    font-size: 22px;
+
+    background: #333338;
+
+  `;
+
+  campo.style.paddingRight = "60px";
+
+  contenitore.appendChild(microfono);
+
+  const SpeechRecognition =
+
+    window.SpeechRecognition ||
+
+    window.webkitSpeechRecognition;
+
+  let ascolto = false;
+
+  let riconoscimento;
+
+  if (SpeechRecognition) {
+
+    riconoscimento = new SpeechRecognition();
+
+    riconoscimento.lang = "it-IT";
+
+    riconoscimento.continuous = false;
+
+    riconoscimento.interimResults = false;
+
+    riconoscimento.onstart = function () {
+
+      ascolto = true;
+
+      microfono.style.background = "#be172b";
+
+      microfono.textContent = "⏹";
+
+    };
+
+    riconoscimento.onresult = function (evento) {
+
+      let testo = "";
+
+      for (let i = evento.resultIndex;
+
+           i < evento.results.length; i++) {
+
+        if (evento.results[i].isFinal) {
+
+          testo += evento.results[i][0].transcript;
+
+        }
+
+      }
+
+      if (testo.trim()) {
+
+        campo.value +=
+
+          (campo.value.trim() ? " " : "") + testo;
+
+        campo.dispatchEvent(
+
+          new Event("input", { bubbles: true })
+
+        );
+
+        campo.dispatchEvent(
+
+          new Event("change", { bubbles: true })
+
+        );
+
+      }
+
+    };
+
+    riconoscimento.onend = function () {
+
+      ascolto = false;
+
+      microfono.style.background = "#333338";
+
+      microfono.textContent = "🎙️";
+
+    };
+
+    riconoscimento.onerror = function () {
+
+      ascolto = false;
+
+      microfono.style.background = "#333338";
+
+      microfono.textContent = "🎙️";
+
+      campo.focus();
+
+      alert("Dettatura non disponibile. Usa il microfono della tastiera.");
+
+    };
+
+  }
+
+  microfono.addEventListener("click", function () {
+
+    if (!riconoscimento) {
+
+      campo.focus();
+
+      alert("Usa il microfono della tastiera per dettare.");
+
+      return;
+
+    }
+
+    try {
+
+      if (ascolto) {
+
+        riconoscimento.stop();
+
+      } else {
+
+        riconoscimento.start();
+
+      }
+
+    } catch (errore) {
+
+      campo.focus();
+
+    }
+
+  });
+
+})();
+
+</script>
 </body>
 </html>
