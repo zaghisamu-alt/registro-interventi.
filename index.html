@@ -2054,13 +2054,169 @@ function extraStorico(scheda, intervento) {
   if(intervento.firma){const im=document.createElement('img');im.src=intervento.firma;im.alt='Firma cliente';im.style.cssText='width:180px;background:white';scheda.append(im);}
   const b=elemento('button','Rapportino PDF');b.type='button';b.onclick=()=>rapporto(intervento);scheda.append(b);
   const st=document.createElement('select');for(const v of ['Da completare','In corso','Completato'])st.append(new Option(v,v));st.value=intervento.stato||'Completato';st.setAttribute('aria-label','Modifica stato intervento');st.onchange=()=>{intervento.stato=st.value;salva();mostraStorico();};scheda.append(st);
+
+async function rapporto(b) {
+  try {
+    if (!window.jspdf) {
+      await new Promise((ok, no) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+        sc.onload = ok;
+        sc.onerror = no;
+        document.head.append(sc);
+      });
+    }
+
+    const doc = new window.jspdf.jsPDF();
+    let y = 18;
+
+    function spazio(h) {
+      if (y + h > 280) {
+        doc.addPage();
+        y = 18;
+      }
+    }
+
+    function testo(t, size = 11) {
+      doc.setFontSize(size);
+      for (const line of doc.splitTextToSize(String(t ?? ''), 180)) {
+        spazio(7);
+        doc.text(line, 15, y);
+        y += 6;
+      }
+      y += 2;
+    }
+
+    async function immagine(src, maxW, maxH, crop = false) {
+      if (!src) return;
+      const im = new Image();
+      im.src = src;
+      await im.decode();
+
+      const c = document.createElement('canvas');
+      const sw = crop ? im.width / 1.74 : im.width;
+      const sh = crop ? sw / 1.68 : im.height;
+
+      c.width = Math.round(sw);
+      c.height = Math.round(sh);
+
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.drawImage(
+        im,
+        crop ? im.width * .365 / 1.74 : 0,
+        crop ? sh * .91 : 0,
+        sw, sh, 0, 0, c.width, c.height
+      );
+
+      const scala = Math.min(maxW / c.width, maxH / c.height);
+      const w = c.width * scala;
+      const h = c.height * scala;
+
+      spazio(h + 5);
+      doc.addImage(c.toDataURL('image/jpeg', .85), 'JPEG', 15, y, w, h);
+      y += h + 5;
+    }
+
+    await immagine(document.querySelector('.logo img')?.src, 48, 30, true);
+
+    doc.setTextColor(190, 23, 43);
+    testo('Rapportino intervento', 20);
+    doc.setTextColor(30);
+
+    testo('Cliente: ' + (b.cliente || ''));
+    testo('Dipendenti: ' + (b.dipendente || ''));
+    testo('Data: ' + new Date(b.data || Date.now()).toLocaleString('it-IT'));
+    testo('Durata: ' + orario(b.ms));
+    testo('Stato: ' + (b.stato || 'Non specificato'));
+
+    testo('Descrizione', 14);
+    testo(b.lavoro || '');
+
+    testo('Materiali', 14);
+    for (const m of b.materiali || []) {
+      testo(m.nome + ' - ' + m.quantita + ' ' + m.unita);
+    }
+
+    for (const f of b.foto || []) {
+      testo(f.tipo);
+      await immagine(f.src, 170, 100);
+    }
+
+    if (b.firma) {
+      testo('Firma cliente', 14);
+      await immagine(b.firma, 90, 45);
+    }
+
+    const nome = 'Rapportino-' +
+      (b.cliente || 'intervento').replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '-') +
+      '.pdf';
+
+    const blob = doc.output('blob');
+    const file = new File([blob], nome, {
+      type: 'application/pdf'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const panel = document.createElement('section');
+
+    panel.style.cssText = `
+      position:fixed;
+      inset:auto 10px 10px;
+      z-index:9999;
+      background:#232326;
+      padding:18px;
+      box-shadow:0 0 0 100vmax #0008;
+    `;
+
+    panel.append(elemento('h2', 'PDF pronto'));
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = nome;
+    link.textContent = 'Scarica PDF';
+    link.style.cssText = 'display:block;color:white;padding:12px;background:#be172b;border-radius:8px;margin-bottom:8px';
+    panel.append(link);
+
+    const open = document.createElement('a');
+    open.href = url;
+    open.target = '_blank';
+    open.rel = 'noopener';
+    open.textContent = 'Apri PDF';
+    open.style.cssText = 'display:block;color:white;padding:12px';
+    panel.append(open);
+
+    if (navigator.canShare?.({files:[file]})) {
+      const share = elemento('button', 'Condividi / Salva in File');
+      share.onclick = async () => {
+        try {
+          await navigator.share({files:[file]});
+        } catch(e) {
+          if (e.name !== 'AbortError') {
+            alert('Usa Scarica PDF.');
+          }
+        }
+      };
+      panel.append(share);
+    }
+
+    const close = elemento('button', 'Chiudi');
+    close.onclick = () => {
+      panel.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
+
+    panel.append(close);
+    document.body.append(panel);
+
+  } catch(e) {
+    alert('Impossibile generare il PDF. Verifica la connessione Internet e riprova.');
+    console.error(e);
+  }
 }
-function rapporto(b){
- const w=window.open('','_blank');if(!w){alert('Consenti le finestre popup per stampare il rapportino.');return;}
- const d=w.document;d.title='Rapportino intervento';const css=d.createElement('style');css.textContent='@page{size:A4;margin:16mm}body{font:14px system-ui;color:#222}h1{border-bottom:3px solid #be172b;padding-bottom:12px}p{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;max-height:230px;object-fit:contain}figure{break-inside:avoid;margin:12px 0}button{padding:10px}@media print{button{display:none}}';d.head.append(css);
- const add=(tag,t)=>{const el=d.createElement(tag);el.textContent=t;d.body.append(el);return el;};
- const logo=d.createElement('img');logo.src=document.querySelector('.logo img').src;logo.style.cssText='width:120px;height:80px;object-fit:cover';d.body.append(logo);add('h1','Rapportino intervento');add('p','Cliente: '+b.cliente+'\nDipendenti: '+(b.dipendente||'')+'\nData: '+new Date(b.data||Date.now()).toLocaleString('it-IT')+'\nDurata: '+orario(b.ms)+'\nStato: '+(b.stato||'Non specificato'));add('h2','Descrizione');add('p',b.lavoro||'');add('h2','Materiali');for(const m of b.materiali||[])add('p',m.nome+' — '+m.quantita+' '+m.unita);for(const f of b.foto||[]){const fig=add('figure','');const cap=d.createElement('figcaption');cap.textContent=f.tipo;const im=d.createElement('img');im.src=f.src;fig.append(cap,im);}if(b.firma){add('h2','Firma cliente');const im=d.createElement('img');im.src=b.firma;im.style.width='240px';d.body.append(im);}const btn=add('button','Stampa / salva come PDF');btn.onclick=()=>w.print();
-}
+
 (()=>{
  const canvas=$('firma'),ctx=canvas.getContext('2d');let drawing=false;
  function paint(){ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);if(dati.bozza.firma){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,canvas.width,canvas.height);im.src=dati.bozza.firma;}}
