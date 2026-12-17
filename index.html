@@ -119,14 +119,11 @@
       <label for="cliente">Cliente</label>
       <input id="cliente" form="salva" required maxlength="200" placeholder="Nome o ragione sociale">
 
-      <label for="dipendente">Dipendente</label>
-      <select id="dipendente" form="salva">
-        <option value="">Scegli un dipendente</option>
-        <option value="Samuele">Samuele</option>
-        <option value="Akram">Akram</option>
-        <option value="Dalibor">Dalibor</option>
-        <option value="Simone">Simone</option>
-      </select>
+      <label for="dipendente-1">Dipendenti (fino a 6)</label>
+      <input id="dipendente" type="hidden" form="salva">
+      <div id="squadra" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.5rem"><input type="text" list="nomi-dipendenti" maxlength="80" id="dipendente-1" placeholder="Dipendente 1" aria-label="Dipendente 1" autocomplete="off"><input type="text" list="nomi-dipendenti" maxlength="80" placeholder="Dipendente 2" aria-label="Dipendente 2" autocomplete="off"><input type="text" list="nomi-dipendenti" maxlength="80" placeholder="Dipendente 3" aria-label="Dipendente 3" autocomplete="off"><input type="text" list="nomi-dipendenti" maxlength="80" placeholder="Dipendente 4" aria-label="Dipendente 4" autocomplete="off"><input type="text" list="nomi-dipendenti" maxlength="80" placeholder="Dipendente 5" aria-label="Dipendente 5" autocomplete="off"><input type="text" list="nomi-dipendenti" maxlength="80" placeholder="Dipendente 6" aria-label="Dipendente 6" autocomplete="off"></div>
+      <p style="font-size:.85rem;margin:.4rem 0">Seleziona i nomi o scrivi un altro dipendente. Lascia vuoti i campi non utilizzati.</p>
+      <datalist id="nomi-dipendenti"><option value="Samuele"><option value="Akram"><option value="Dalibor"><option value="Simone"></datalist>
 
       <label for="stato-lavoro">Stato intervento</label><select id="stato-lavoro"><option>Da completare</option><option>In corso</option><option>Completato</option></select>
       <label for="lavoro">Descrizione del lavoro</label>
@@ -280,7 +277,7 @@
       'Differenziale 2P 25 A 30 mA tipo A', 'Quadro DIN 12 moduli',
       'Relè passo-passo Finder 26.01', 'Lampadina LED E27',
       'Faretto LED GU10', 'Alimentatore LED 24 V', 'Nastro isolante',
-      'Fascetta cablaggio', 'Pressacavo M20', 'Capocorda a puntale'
+      'Fascetta cablaggio', 'Pressacavo M20', 'Capocorda a puntale', 'Piattaforma Iveco', 'Piattaforma Airo'
     ];
 
     const normalizza = s => s.toLowerCase().normalize('NFD')
@@ -346,7 +343,7 @@
         const scheda = elemento('details', '');
         scheda.append(elemento('summary', intervento.cliente + ' · ' +
           new Date(intervento.data).toLocaleString('it-IT') + ' · ' + orario(intervento.ms)));
-        if (intervento.dipendente) scheda.append(elemento('p', 'Dipendente: ' + intervento.dipendente));
+        if (intervento.dipendente) scheda.append(elemento('p', 'Dipendenti: ' + intervento.dipendente));
         scheda.append(elemento('p', intervento.lavoro || 'Nessuna descrizione.'));
 
         if (intervento.materiali.length) {
@@ -368,6 +365,24 @@
       if (campo === 'dipendente') $(campo).onchange = salvaCampo;
       else $(campo).oninput = salvaCampo;
     }
+
+    const campiSquadra = [];
+    function aggiornaSquadra() {
+      const nomi = String(dati.bozza.dipendente || '').split(',').map(n => n.trim());
+      campiSquadra.forEach((c,i) => c.value = nomi[i] || '');
+    }
+    function salvaSquadra() {
+      const nomi = [...new Set(campiSquadra.map(c => c.value.trim()).filter(Boolean))];
+      $('dipendente').value = nomi.join(', ');
+      dati.bozza.dipendente = $('dipendente').value;
+      salva();
+    }
+    for (const c of $('squadra').querySelectorAll('input')) {
+      c.oninput=salvaSquadra; c.onchange=salvaSquadra;
+      campiSquadra.push(c);
+    }
+    aggiornaSquadra();
+    document.addEventListener('intervento-salvato', aggiornaSquadra);
 
     $('salva').onsubmit = e => {
       e.preventDefault();
@@ -2018,7 +2033,7 @@ function rapporto(b){
  const w=window.open('','_blank');if(!w){alert('Consenti le finestre popup per stampare il rapportino.');return;}
  const d=w.document;d.title='Rapportino intervento';const css=d.createElement('style');css.textContent='@page{size:A4;margin:16mm}body{font:14px system-ui;color:#222}h1{border-bottom:3px solid #be172b;padding-bottom:12px}p{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;max-height:230px;object-fit:contain}figure{break-inside:avoid;margin:12px 0}button{padding:10px}@media print{button{display:none}}';d.head.append(css);
  const add=(tag,t)=>{const el=d.createElement(tag);el.textContent=t;d.body.append(el);return el;};
- const logo=d.createElement('img');logo.src=document.querySelector('.logo img').src;logo.style.cssText='width:120px;height:80px;object-fit:cover';d.body.append(logo);add('h1','Rapportino intervento');add('p','Cliente: '+b.cliente+'\nDipendente: '+(b.dipendente||'')+'\nData: '+new Date(b.data||Date.now()).toLocaleString('it-IT')+'\nDurata: '+orario(b.ms)+'\nStato: '+(b.stato||'Non specificato'));add('h2','Descrizione');add('p',b.lavoro||'');add('h2','Materiali');for(const m of b.materiali||[])add('p',m.nome+' — '+m.quantita+' '+m.unita);for(const f of b.foto||[]){const fig=add('figure','');const cap=d.createElement('figcaption');cap.textContent=f.tipo;const im=d.createElement('img');im.src=f.src;fig.append(cap,im);}if(b.firma){add('h2','Firma cliente');const im=d.createElement('img');im.src=b.firma;im.style.width='240px';d.body.append(im);}const btn=add('button','Stampa / salva come PDF');btn.onclick=()=>w.print();
+ const logo=d.createElement('img');logo.src=document.querySelector('.logo img').src;logo.style.cssText='width:120px;height:80px;object-fit:cover';d.body.append(logo);add('h1','Rapportino intervento');add('p','Cliente: '+b.cliente+'\nDipendenti: '+(b.dipendente||'')+'\nData: '+new Date(b.data||Date.now()).toLocaleString('it-IT')+'\nDurata: '+orario(b.ms)+'\nStato: '+(b.stato||'Non specificato'));add('h2','Descrizione');add('p',b.lavoro||'');add('h2','Materiali');for(const m of b.materiali||[])add('p',m.nome+' — '+m.quantita+' '+m.unita);for(const f of b.foto||[]){const fig=add('figure','');const cap=d.createElement('figcaption');cap.textContent=f.tipo;const im=d.createElement('img');im.src=f.src;fig.append(cap,im);}if(b.firma){add('h2','Firma cliente');const im=d.createElement('img');im.src=b.firma;im.style.width='240px';d.body.append(im);}const btn=add('button','Stampa / salva come PDF');btn.onclick=()=>w.print();
 }
 (()=>{
  const canvas=$('firma'),ctx=canvas.getContext('2d');let drawing=false;
