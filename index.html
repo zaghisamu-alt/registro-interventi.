@@ -138,6 +138,17 @@
         <button id="pausa" type="button">Pausa</button>
         <button id="azzera" type="button">Azzera</button>
       </div>
+      <label>Aggiungi tempo manualmente</label>
+      <div class="riga">
+        <div><label for="extra-ore">Ore</label><input id="extra-ore" type="number" min="0" max="9999" step="1" inputmode="numeric" value="0"></div>
+        <div><label for="extra-minuti">Minuti</label><input id="extra-minuti" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div>
+      </div>
+      <div class="riga" style="margin-top:.6rem">
+        <button type="button" id="extra-add" class="primario">Aggiungi tempo</button>
+        <button type="button" id="extra-15">+15 min</button>
+        <button type="button" id="extra-30">+30 min</button>
+        <button type="button" id="extra-60">+1 ora</button>
+      </div><p id="extra-info" role="status" aria-live="polite"></p>
     </section>
 
     <section aria-labelledby="titolo-materiali">
@@ -256,6 +267,21 @@
       salva();
       mostraTimer();
     };
+
+    function aggiungiTempo(minuti) {
+      if (!Number.isSafeInteger(minuti) || minuti <= 0) { $('extra-info').textContent = 'Inserisci un tempo valido maggiore di zero.'; return false; }
+      const prossimo = {...dati, bozza: {...dati.bozza, ms: dati.bozza.ms + minuti * 60000}};
+      if (!salva(prossimo)) { $('extra-info').textContent = 'Tempo non salvato. Riprova.'; return false; }
+      mostraTimer();
+      $('extra-info').textContent = 'Aggiunti ' + minuti + ' minuti.';
+      return true;
+    }
+    $('extra-add').onclick = () => {
+      const ore = $('extra-ore'), min = $('extra-minuti');
+      if (!ore.checkValidity() || !min.checkValidity()) { $('extra-info').textContent = 'Inserisci ore intere e minuti da 0 a 59.'; return; }
+      if (aggiungiTempo(Number(ore.value)*60 + Number(min.value))) { ore.value = 0; min.value = 0; }
+    };
+    for (const n of [15,30,60]) $('extra-'+n).onclick = () => aggiungiTempo(n);
 
     function elemento(tag, testo) {
       const el = document.createElement(tag);
@@ -396,7 +422,7 @@
 
       const intervento = {
         cliente,
-        dipendente: $('dipendente').value,
+        dipendente: dati.bozza.dipendente || '',
         lavoro: $('lavoro').value.trim(),
         ms: durata(),
         materiali: dati.bozza.materiali,
