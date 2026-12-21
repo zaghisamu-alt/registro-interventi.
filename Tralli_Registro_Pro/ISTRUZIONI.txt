@@ -1,0 +1,53 @@
+TRALLI IMPIANTI – REGISTRO PRO
+Installazione da iPhone
+
+1. Prima di aggiornare, apri il vecchio registro e fai "Esporta backup".
+   Conserva quel backup in un luogo privato: il vecchio formato non è cifrato.
+2. Carica i cinque file (index.html, sw.js, manifest.webmanifest, icon-192.png,
+   icon-512.png) nella cartella principale della tua repository GitHub,
+   sostituendo l’index.html precedente. Non caricare i backup né dati di clienti.
+   Se copi il codice da index.html.txt, incollalo nel file index.html.
+3. Attendi la pubblicazione, poi apri l'indirizzo HTTPS abituale:
+   https://zaghisamu-alt.github.io/registro-interventi./
+4. Crea una password di almeno 10 caratteri, preferibilmente una passphrase lunga.
+   Conservala in modo sicuro: non esiste la possibilità di recuperarla.
+   I rapportini già presenti nello stesso browser e sullo stesso indirizzo
+   vengono trasferiti nell'archivio cifrato al primo accesso.
+5. Quando l’app è aperta in Safari, usa Condividi > Aggiungi alla schermata Home.
+   Attendi l’indicazione «Disponibile offline» prima di chiudere la connessione.
+   Se l'indicazione non compare, controlla di aver caricato tutti e cinque i file
+   e ricarica l'app con Internet attivo.
+
+FUNZIONI
+Home: riepilogo del mese, interventi recenti, appuntamenti, avvisi scorte.
+Intervento: cronometro, fino a 6 dipendenti, orari individuali, cantiere,
+trasferta, catalogo, preferiti, descrizioni rapide, foto, firma e PDF.
+Archivio: ricerca, numerazione annuale, modifica entro 24 ore, eliminazione.
+Gestione: rubrica clienti, cantieri, magazzino e calendario.
+Statistiche: ore di lavoro, ore squadra, materiali, trasferte, tema chiaro/scuro.
+
+PRIVACY E ALTRI LIMITI
+- I dati sono cifrati con AES-GCM e salvati localmente in IndexedDB. Non vengono
+  condivisi automaticamente tra dispositivi. La password non viene conservata.
+- Una GitHub Pages pubblica può mostrare il codice dell'app a chiunque, ma
+  non contiene l'archivio personale. Si tratta di una protezione locale,
+  non di un servizio con login o sincronizzazione aziendale su server.
+- Conserva regolarmente una copia del backup protetto. Se cancelli i dati del
+  browser, perdi l'archivio locale a meno di avere un backup e la password.
+- Se installi l'app su un nuovo dispositivo o in un contesto Safari separato,
+  importa il tuo backup. Non caricare backup o rapportini nella repository.
+- L'app offline necessita del primo caricamento online. La ricerca esterna,
+  le foto online e la dettatura possono richiedere Internet; la dettatura del
+  browser è attivata solo dopo conferma.
+- Scanner senza script esterni: riconoscimento nativo ove disponibile, lettore
+  locale EAN/UPC da fotocamera o foto e inserimento manuale come alternativa.
+  L'effettiva compatibilità con la fotocamera e Safari va provata sull'iPhone.
+- Il magazzino detrae le quantità dei rapportini salvati in base alla 
+  corrispondenza esatta del nome articolo e dell'unità. Le modifiche e le
+  eliminazioni ricalcolano la giacenza. Rettifica la giacenza reale se necessario.
+- La modifica entro 24 ore è verificata con l'orologio del dispositivo.
+- Attendi sempre la dicitura «Archivio protetto · salvato» prima di chiudere.
+- Il blocco automatico avviene dopo circa 10 minuti di inattività al ritorno
+  in primo piano. Il cronometro resta basato sull'orario registrato.
+
+Contatti e dati dell'azienda vanno verificati da chi utilizza l'app.
