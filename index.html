@@ -7,6 +7,7 @@
   <title>Tralli Impianti | Registro Pro</title>
 <meta name="referrer" content="no-referrer">
 <meta name="tralli-single-login-v1" content="1">
+<meta name="tralli-cloud-sync-v1" content="1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -912,9 +913,10 @@ function festaPerData(iso){
       };
       const n={...dati,contatoriRapporti:numerazione.contatori,bozza:precedente?(dati.bozzaPreModifica||empty()):empty(),storico:precedente?dati.storico.map(b=>b.id===precedente.id?intervento:b):[intervento,...dati.storico]};
       delete n.modifica;delete n.bozzaPreModifica;
+      window.TralliSync?.enqueue(n,intervento);
       if (!salva(n)) return;
       mostraBozza();$('stato').textContent='Cifratura e salvataggio del rapportino…';
-      try{await ArchivioPrivato.flush();$('stato').textContent=precedente?'Modifiche salvate. La scadenza originale resta invariata.':'Intervento '+intervento.numero+' salvato nello storico.';$('stato').classList.add('riscontro-salva');impulsoUI($('stato'),'conferma-impulso');window.TralliMotion?.burst('stato','save');void window.TralliUpgrade?.afterSaved();}
+      try{await ArchivioPrivato.flush();$('stato').textContent=precedente?'Modifiche salvate. La scadenza originale resta invariata.':'Intervento '+intervento.numero+' salvato nello storico.';$('stato').classList.add('riscontro-salva');impulsoUI($('stato'),'conferma-impulso');window.TralliMotion?.burst('stato','save');void window.TralliUpgrade?.afterSaved();void window.TralliSync?.kick();}
       catch(e){$('stato').textContent='Il rapportino è in memoria ma non ancora salvato. Riprova il salvataggio senza chiudere.';}
     };
 
