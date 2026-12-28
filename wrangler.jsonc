@@ -19,5 +19,12 @@
         "period": 60
       }
     }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tralli-registro",
+      "database_id": "b374333e-edf2-48cf-b7a5-f4e0a59dcb0c"
+    }
   ]
 }
