@@ -83,7 +83,10 @@ export default {
     try {
       const url=new URL(req.url),p=url.pathname,secret=env.TRALLI_PASSWORD;
       if(url.protocol!=='https:')return reply('HTTPS richiesto',403);
-      if(typeof secret!=='string'||secret.length<16||secret.length>200||!env.ASSETS||!env.LOGIN_LIMITER)return page('closed','Accesso non configurato.',503);
+      if(typeof secret!=='string')return page('closed','Accesso non configurato. Codice A01.',503);
+      if(secret.length<16||secret.length>200)return page('closed','Accesso non configurato. Codice A02.',503);
+      if(!env.ASSETS)return page('closed','Accesso non configurato. Codice A03.',503);
+      if(!env.LOGIN_LIMITER)return page('closed','Accesso non configurato. Codice A04.',503);
       const auth=await authenticated(req,secret,url.origin);
       if(p==='/login'){
         if(req.method==='GET'||req.method==='HEAD')return auth?redirect('/'):page();
